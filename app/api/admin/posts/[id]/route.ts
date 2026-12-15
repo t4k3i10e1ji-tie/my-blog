@@ -1,0 +1,111 @@
+import { NextResponse } from "next/server";
+import { Prisma } from "@/app/_generated/prisma/client";
+import { prisma } from "@/app/_lib/prisma";
+
+type RouteParams = {
+  params: Promise<{ id: string }>;
+};
+
+const isRecordNotFoundError = (error: unknown) =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025";
+
+export type UpdatePostRequestBody = {
+  title: string;
+  content: string;
+  thumbnailUrl: string;
+  categoryIds: number[];
+};
+
+export type UpdatePostResponseBody =
+  | {
+      id: number;
+      title: string;
+      content: string;
+      thumbnailUrl: string;
+    }
+  | {
+      error: string;
+    };
+
+export const PUT = async (request: Request, { params }: RouteParams) => {
+  try {
+    const { id } = await params;
+    const postId = Number(id);
+    const body: UpdatePostRequestBody = await request.json();
+    const { title, content, thumbnailUrl, categoryIds } = body;
+
+    const [post] = await prisma.$transaction([
+      prisma.post.update({
+        where: { id: postId },
+        data: { title, content, thumbnailUrl },
+      }),
+      prisma.postCategory.deleteMany({
+        where: { postId },
+      }),
+      prisma.postCategory.createMany({
+        data: categoryIds.map((categoryId) => ({ postId, categoryId })),
+      }),
+    ]);
+
+    const responseBody: UpdatePostResponseBody = {
+      id: post.id,
+      title: post.title,
+      content: post.content,
+      thumbnailUrl: post.thumbnailUrl,
+    };
+
+    return NextResponse.json(responseBody);
+  } catch (error) {
+    console.error(error);
+
+    if (isRecordNotFoundError(error)) {
+      const responseBody: UpdatePostResponseBody = {
+        error: "記事が見つかりません",
+      };
+      return NextResponse.json(responseBody, { status: 404 });
+    }
+
+    const responseBody: UpdatePostResponseBody = {
+      error: "記事の更新に失敗しました",
+    };
+    return NextResponse.json(responseBody, { status: 500 });
+  }
+};
+
+export type DeletePostResponseBody =
+  | {
+      message: string;
+    }
+  | {
+      error: string;
+    };
+
+export const DELETE = async (_request: Request, { params }: RouteParams) => {
+  try {
+    const { id } = await params;
+    const postId = Number(id);
+
+    await prisma.post.delete({
+      where: { id: postId },
+    });
+
+    const responseBody: DeletePostResponseBody = {
+      message: "削除しました",
+    };
+    return NextResponse.json(responseBody);
+  } catch (error) {
+    console.error(error);
+
+    if (isRecordNotFoundError(error)) {
+      const responseBody: DeletePostResponseBody = {
+        error: "記事が見つかりません",
+      };
+      return NextResponse.json(responseBody, { status: 404 });
+    }
+
+    const responseBody: DeletePostResponseBody = {
+      error: "記事の削除に失敗しました",
+    };
+    return NextResponse.json(responseBody, { status: 500 });
+  }
+};
