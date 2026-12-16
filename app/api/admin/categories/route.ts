@@ -1,0 +1,87 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/app/_lib/prisma";
+
+export type GetCategoriesResponseCategory = {
+  id: number;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type GetCategoriesResponseBody =
+  | {
+      categories: GetCategoriesResponseCategory[];
+    }
+  | {
+      error: string;
+    };
+
+export const GET = async () => {
+  try {
+    const categories = await prisma.category.findMany({
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    const responseBody: GetCategoriesResponseBody = {
+      categories: categories.map((category) => ({
+        id: category.id,
+        name: category.name,
+        createdAt: category.createdAt.toISOString(),
+        updatedAt: category.updatedAt.toISOString(),
+      })),
+    };
+
+    return NextResponse.json(responseBody);
+  } catch (error) {
+    console.error(error);
+
+    const responseBody: GetCategoriesResponseBody = {
+      error: "カテゴリーの取得に失敗しました",
+    };
+    return NextResponse.json(responseBody, { status: 500 });
+  }
+};
+
+export type CreateCategoryRequestBody = {
+  name: string;
+};
+
+export type CreateCategoryResponseBody =
+  | {
+      id: number;
+      name: string;
+      createdAt: string;
+      updatedAt: string;
+    }
+  | {
+      error: string;
+    };
+
+export const POST = async (request: Request) => {
+  try {
+    const body: CreateCategoryRequestBody = await request.json();
+    const { name } = body;
+
+    const category = await prisma.category.create({
+      data: { name },
+    });
+
+    const responseBody: CreateCategoryResponseBody = {
+      id: category.id,
+      name: category.name,
+      createdAt: category.createdAt.toISOString(),
+      updatedAt: category.updatedAt.toISOString(),
+    };
+
+    return NextResponse.json(responseBody);
+  } catch (error) {
+    console.error(error);
+
+    const responseBody: CreateCategoryResponseBody = {
+      error: "カテゴリーの作成に失敗しました",
+    };
+    return NextResponse.json(responseBody, { status: 500 });
+  }
+};
