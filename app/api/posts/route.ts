@@ -56,8 +56,10 @@ export const GET = async () => {
 
     return NextResponse.json(responseBody);
   } catch (error) {
+    console.error(error);
+
     const responseBody: GetPostsResponseBody = {
-      error: error instanceof Error ? error.message : "予期しないエラーが発生しました",
+      error: "記事の取得に失敗しました",
     };
 
     return NextResponse.json(responseBody, { status: 500 });

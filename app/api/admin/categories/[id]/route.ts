@@ -20,6 +20,13 @@ export const GET = async (_request: Request, { params }: RouteParams) => {
   try {
     const { id } = await params;
 
+    if (!/^\d+$/.test(id) || Number(id) < 1) {
+      const responseBody: GetCategoryResponseBody = {
+        error: "id が正しくありません",
+      };
+      return NextResponse.json(responseBody, { status: 400 });
+    }
+
     const category = await prisma.category.findUnique({
       where: { id: Number(id) },
     });
@@ -67,9 +74,24 @@ export type UpdateCategoryResponseBody =
 export const PUT = async (request: Request, { params }: RouteParams) => {
   try {
     const { id } = await params;
+
+    if (!/^\d+$/.test(id) || Number(id) < 1) {
+      const responseBody: UpdateCategoryResponseBody = {
+        error: "id が正しくありません",
+      };
+      return NextResponse.json(responseBody, { status: 400 });
+    }
+
     const categoryId = Number(id);
     const body: UpdateCategoryRequestBody = await request.json();
     const { name } = body;
+
+    if (!name || !name.trim()) {
+      const responseBody: UpdateCategoryResponseBody = {
+        error: "カテゴリー名を入力してください",
+      };
+      return NextResponse.json(responseBody, { status: 400 });
+    }
 
     const existingCategory = await prisma.category.findUnique({
       where: { id: categoryId },
@@ -116,6 +138,14 @@ export type DeleteCategoryResponseBody =
 export const DELETE = async (_request: Request, { params }: RouteParams) => {
   try {
     const { id } = await params;
+
+    if (!/^\d+$/.test(id) || Number(id) < 1) {
+      const responseBody: DeleteCategoryResponseBody = {
+        error: "id が正しくありません",
+      };
+      return NextResponse.json(responseBody, { status: 400 });
+    }
+
     const categoryId = Number(id);
 
     const existingCategory = await prisma.category.findUnique({

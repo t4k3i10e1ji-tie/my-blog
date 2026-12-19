@@ -44,8 +44,10 @@ export const POST = async (request: Request) => {
 
     return NextResponse.json(responseBody);
   } catch (error) {
+    console.error(error);
+
     const responseBody: CreatePostResponseBody = {
-      error: error instanceof Error ? error.message : "予期しないエラーが発生しました",
+      error: "記事の作成に失敗しました",
     };
 
     return NextResponse.json(responseBody, { status: 500 });

@@ -30,6 +30,14 @@ export type UpdatePostResponseBody =
 export const PUT = async (request: Request, { params }: RouteParams) => {
   try {
     const { id } = await params;
+
+    if (!/^\d+$/.test(id) || Number(id) < 1) {
+      const responseBody: UpdatePostResponseBody = {
+        error: "id が正しくありません",
+      };
+      return NextResponse.json(responseBody, { status: 400 });
+    }
+
     const postId = Number(id);
     const body: UpdatePostRequestBody = await request.json();
     const { title, content, thumbnailUrl, categoryIds } = body;
@@ -83,6 +91,14 @@ export type DeletePostResponseBody =
 export const DELETE = async (_request: Request, { params }: RouteParams) => {
   try {
     const { id } = await params;
+
+    if (!/^\d+$/.test(id) || Number(id) < 1) {
+      const responseBody: DeletePostResponseBody = {
+        error: "id が正しくありません",
+      };
+      return NextResponse.json(responseBody, { status: 400 });
+    }
+
     const postId = Number(id);
 
     await prisma.post.delete({

@@ -64,6 +64,13 @@ export const POST = async (request: Request) => {
     const body: CreateCategoryRequestBody = await request.json();
     const { name } = body;
 
+    if (!name || !name.trim()) {
+      const responseBody: CreateCategoryResponseBody = {
+        error: "カテゴリー名を入力してください",
+      };
+      return NextResponse.json(responseBody, { status: 400 });
+    }
+
     const category = await prisma.category.create({
       data: { name },
     });

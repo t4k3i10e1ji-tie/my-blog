@@ -30,6 +30,13 @@ export const GET = async (_request: Request, { params }: RouteParams) => {
   try {
     const { id } = await params;
 
+    if (!/^\d+$/.test(id) || Number(id) < 1) {
+      const responseBody: GetPostResponseBody = {
+        error: "id が正しくありません",
+      };
+      return NextResponse.json(responseBody, { status: 400 });
+    }
+
     const post = await prisma.post.findUnique({
       where: { id: Number(id) },
       include: {
