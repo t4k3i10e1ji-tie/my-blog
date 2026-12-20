@@ -1,7 +1,7 @@
-import { defineConfig } from "prisma/config";
-import { resolve } from "node:path";
+import "dotenv/config";
+import { defineConfig, env } from "prisma/config";
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
-  datasource: { url: `file:${resolve("prisma/dev.db")}` },
+  datasource: { url: env("DIRECT_URL") },
 });
