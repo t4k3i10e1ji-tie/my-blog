@@ -5,9 +5,20 @@ import type {
   CreateCategoryRequestBody,
   CreateCategoryResponseBody,
 } from "@/app/api/admin/categories/route";
+import type {
+  UpdateCategoryRequestBody,
+  UpdateCategoryResponseBody,
+} from "@/app/api/admin/categories/[id]/route";
 
-function CategoryForm() {
-  const [name, setName] = useState("");
+type CategoryFormProps = {
+  categoryId?: number;
+  initialName?: string;
+};
+
+function CategoryForm({ categoryId, initialName = "" }: CategoryFormProps) {
+  const isEditing = categoryId !== undefined;
+
+  const [name, setName] = useState(initialName);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -20,26 +31,42 @@ function CategoryForm() {
     setIsSubmitting(true);
 
     try {
-      const body: CreateCategoryRequestBody = { name };
-      const res = await fetch("/api/admin/categories", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
+      const body: CreateCategoryRequestBody | UpdateCategoryRequestBody = {
+        name,
+      };
+      const res = await fetch(
+        isEditing ? `/api/admin/categories/${categoryId}` : "/api/admin/categories",
+        {
+          method: isEditing ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        },
+      );
 
-      const data: CreateCategoryResponseBody = await res.json();
+      const data: CreateCategoryResponseBody | UpdateCategoryResponseBody =
+        await res.json();
 
       if (!res.ok || "error" in data) {
         setErrorMessage(
-          "error" in data ? data.error : "カテゴリーの作成に失敗しました",
+          "error" in data
+            ? data.error
+            : isEditing
+              ? "カテゴリーの更新に失敗しました"
+              : "カテゴリーの作成に失敗しました",
         );
         return;
       }
 
-      setName("");
+      if (!isEditing) {
+        setName("");
+      }
       setSuccessMessage("保存しました");
     } catch {
-      setErrorMessage("カテゴリーの作成に失敗しました");
+      setErrorMessage(
+        isEditing
+          ? "カテゴリーの更新に失敗しました"
+          : "カテゴリーの作成に失敗しました",
+      );
     } finally {
       setIsSubmitting(false);
     }
