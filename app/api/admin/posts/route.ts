@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/_lib/prisma";
+import { requireAdmin } from "@/app/_lib/requireAdmin";
 
 export type CreatePostRequestBody = {
   title: string;
@@ -21,6 +22,12 @@ export type CreatePostResponseBody =
 
 export const POST = async (request: Request) => {
   try {
+    const adminCheck = await requireAdmin(request);
+    if (adminCheck.error) {
+      const responseBody: CreatePostResponseBody = { error: adminCheck.error };
+      return NextResponse.json(responseBody, { status: adminCheck.status });
+    }
+
     const body: CreatePostRequestBody = await request.json();
     const { title, content, thumbnailUrl, categoryIds } = body;
 

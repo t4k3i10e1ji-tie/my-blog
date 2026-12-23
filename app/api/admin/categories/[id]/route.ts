@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/_lib/prisma";
+import { requireAdmin } from "@/app/_lib/requireAdmin";
 
 type RouteParams = {
   params: Promise<{ id: string }>;
@@ -16,8 +17,14 @@ export type GetCategoryResponseBody =
       error: string;
     };
 
-export const GET = async (_request: Request, { params }: RouteParams) => {
+export const GET = async (request: Request, { params }: RouteParams) => {
   try {
+    const adminCheck = await requireAdmin(request);
+    if (adminCheck.error) {
+      const responseBody: GetCategoryResponseBody = { error: adminCheck.error };
+      return NextResponse.json(responseBody, { status: adminCheck.status });
+    }
+
     const { id } = await params;
 
     if (!/^\d+$/.test(id) || Number(id) < 1) {
@@ -73,6 +80,12 @@ export type UpdateCategoryResponseBody =
 
 export const PUT = async (request: Request, { params }: RouteParams) => {
   try {
+    const adminCheck = await requireAdmin(request);
+    if (adminCheck.error) {
+      const responseBody: UpdateCategoryResponseBody = { error: adminCheck.error };
+      return NextResponse.json(responseBody, { status: adminCheck.status });
+    }
+
     const { id } = await params;
 
     if (!/^\d+$/.test(id) || Number(id) < 1) {
@@ -135,8 +148,14 @@ export type DeleteCategoryResponseBody =
       error: string;
     };
 
-export const DELETE = async (_request: Request, { params }: RouteParams) => {
+export const DELETE = async (request: Request, { params }: RouteParams) => {
   try {
+    const adminCheck = await requireAdmin(request);
+    if (adminCheck.error) {
+      const responseBody: DeleteCategoryResponseBody = { error: adminCheck.error };
+      return NextResponse.json(responseBody, { status: adminCheck.status });
+    }
+
     const { id } = await params;
 
     if (!/^\d+$/.test(id) || Number(id) < 1) {

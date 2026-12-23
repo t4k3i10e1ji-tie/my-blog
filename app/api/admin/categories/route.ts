@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/_lib/prisma";
+import { requireAdmin } from "@/app/_lib/requireAdmin";
 
 export type GetCategoriesResponseCategory = {
   id: number;
@@ -16,8 +17,14 @@ export type GetCategoriesResponseBody =
       error: string;
     };
 
-export const GET = async () => {
+export const GET = async (request: Request) => {
   try {
+    const adminCheck = await requireAdmin(request);
+    if (adminCheck.error) {
+      const responseBody: GetCategoriesResponseBody = { error: adminCheck.error };
+      return NextResponse.json(responseBody, { status: adminCheck.status });
+    }
+
     const categories = await prisma.category.findMany({
       orderBy: {
         createdAt: "desc",
@@ -61,6 +68,12 @@ export type CreateCategoryResponseBody =
 
 export const POST = async (request: Request) => {
   try {
+    const adminCheck = await requireAdmin(request);
+    if (adminCheck.error) {
+      const responseBody: CreateCategoryResponseBody = { error: adminCheck.error };
+      return NextResponse.json(responseBody, { status: adminCheck.status });
+    }
+
     const body: CreateCategoryRequestBody = await request.json();
     const { name } = body;
 

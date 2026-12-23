@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@/app/_generated/prisma/client";
 import { prisma } from "@/app/_lib/prisma";
+import { requireAdmin } from "@/app/_lib/requireAdmin";
 
 type RouteParams = {
   params: Promise<{ id: string }>;
@@ -29,6 +30,12 @@ export type UpdatePostResponseBody =
 
 export const PUT = async (request: Request, { params }: RouteParams) => {
   try {
+    const adminCheck = await requireAdmin(request);
+    if (adminCheck.error) {
+      const responseBody: UpdatePostResponseBody = { error: adminCheck.error };
+      return NextResponse.json(responseBody, { status: adminCheck.status });
+    }
+
     const { id } = await params;
 
     if (!/^\d+$/.test(id) || Number(id) < 1) {
@@ -88,8 +95,14 @@ export type DeletePostResponseBody =
       error: string;
     };
 
-export const DELETE = async (_request: Request, { params }: RouteParams) => {
+export const DELETE = async (request: Request, { params }: RouteParams) => {
   try {
+    const adminCheck = await requireAdmin(request);
+    if (adminCheck.error) {
+      const responseBody: DeletePostResponseBody = { error: adminCheck.error };
+      return NextResponse.json(responseBody, { status: adminCheck.status });
+    }
+
     const { id } = await params;
 
     if (!/^\d+$/.test(id) || Number(id) < 1) {
