@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSupabaseSession } from "@/app/_hooks/useSupabaseSession";
 import type {
   CreatePostRequestBody,
   CreatePostResponseBody,
@@ -31,6 +32,8 @@ function PostForm({
 }: PostFormProps) {
   const isEditing = postId !== undefined;
 
+  const { token } = useSupabaseSession();
+
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
   const [thumbnailUrl, setThumbnailUrl] = useState(initialThumbnailUrl);
@@ -48,9 +51,15 @@ function PostForm({
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
+    if (!token) {
+      return;
+    }
+
     const fetchCategories = async () => {
       try {
-        const res = await fetch("/api/admin/categories");
+        const res = await fetch("/api/admin/categories", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         const data: GetCategoriesResponseBody = await res.json();
 
         if (!res.ok || "error" in data) {
@@ -69,7 +78,7 @@ function PostForm({
     };
 
     fetchCategories();
-  }, []);
+  }, [token]);
 
   const handleCategoryChange = (categoryId: number, checked: boolean) => {
     setSelectedCategoryIds((prev) =>
@@ -79,6 +88,10 @@ function PostForm({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (!token) {
+      return;
+    }
 
     setSuccessMessage("");
     setErrorMessage("");
@@ -95,7 +108,10 @@ function PostForm({
         isEditing ? `/api/admin/posts/${postId}` : "/api/admin/posts",
         {
           method: isEditing ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
           body: JSON.stringify(body),
         },
       );
@@ -210,7 +226,7 @@ function PostForm({
       <button
         className="bg-gray-800 text-white rounded px-4 py-2 disabled:opacity-50"
         type="submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || !token}
       >
         保存
       </button>

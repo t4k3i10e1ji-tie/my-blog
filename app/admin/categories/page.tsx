@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useSupabaseSession } from "@/app/_hooks/useSupabaseSession";
 import type {
   GetCategoriesResponseBody,
   GetCategoriesResponseCategory,
 } from "@/app/api/admin/categories/route";
 
 function CategoriesPage() {
+  const { token } = useSupabaseSession();
+
   const [categories, setCategories] = useState<
     GetCategoriesResponseCategory[]
   >([]);
@@ -15,9 +18,15 @@ function CategoriesPage() {
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
+    if (!token) {
+      return;
+    }
+
     const fetchCategories = async () => {
       try {
-        const res = await fetch("/api/admin/categories");
+        const res = await fetch("/api/admin/categories", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         const data: GetCategoriesResponseBody = await res.json();
 
         if (!res.ok || "error" in data) {
@@ -36,7 +45,7 @@ function CategoriesPage() {
     };
 
     fetchCategories();
-  }, []);
+  }, [token]);
 
   return (
     <div className="max-w-[960px] mx-auto p-[1.5rem_1rem]">
