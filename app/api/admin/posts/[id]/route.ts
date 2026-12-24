@@ -13,7 +13,7 @@ const isRecordNotFoundError = (error: unknown) =>
 export type UpdatePostRequestBody = {
   title: string;
   content: string;
-  thumbnailUrl: string;
+  thumbnailImageKey: string;
   categoryIds: number[];
 };
 
@@ -22,7 +22,7 @@ export type UpdatePostResponseBody =
       id: number;
       title: string;
       content: string;
-      thumbnailUrl: string;
+      thumbnailImageKey: string;
     }
   | {
       error: string;
@@ -47,12 +47,26 @@ export const PUT = async (request: Request, { params }: RouteParams) => {
 
     const postId = Number(id);
     const body: UpdatePostRequestBody = await request.json();
-    const { title, content, thumbnailUrl, categoryIds } = body;
+    const { title, content, thumbnailImageKey, categoryIds } = body;
+
+    if (!thumbnailImageKey) {
+      const responseBody: UpdatePostResponseBody = {
+        error: "サムネイル画像を選んでください",
+      };
+      return NextResponse.json(responseBody, { status: 400 });
+    }
+
+    if (!thumbnailImageKey.startsWith(`${process.env.BLOG_ADMIN_USER_ID}/`)) {
+      const responseBody: UpdatePostResponseBody = {
+        error: "サムネイル画像が正しくありません",
+      };
+      return NextResponse.json(responseBody, { status: 400 });
+    }
 
     const [post] = await prisma.$transaction([
       prisma.post.update({
         where: { id: postId },
-        data: { title, content, thumbnailUrl },
+        data: { title, content, thumbnailImageKey },
       }),
       prisma.postCategory.deleteMany({
         where: { postId },
@@ -66,7 +80,7 @@ export const PUT = async (request: Request, { params }: RouteParams) => {
       id: post.id,
       title: post.title,
       content: post.content,
-      thumbnailUrl: post.thumbnailUrl,
+      thumbnailImageKey: post.thumbnailImageKey,
     };
 
     return NextResponse.json(responseBody);

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSupabaseSession } from "@/app/_hooks/useSupabaseSession";
+import { uploadThumbnail, getThumbnailUrl } from "@/app/_lib/thumbnail";
 import type {
   CreatePostRequestBody,
   CreatePostResponseBody,
@@ -19,7 +20,7 @@ type PostFormProps = {
   postId?: number;
   initialTitle?: string;
   initialContent?: string;
-  initialThumbnailUrl?: string;
+  initialThumbnailImageKey?: string;
   initialCategoryIds?: number[];
 };
 
@@ -27,7 +28,7 @@ function PostForm({
   postId,
   initialTitle = "",
   initialContent = "",
-  initialThumbnailUrl = "",
+  initialThumbnailImageKey = "",
   initialCategoryIds = [],
 }: PostFormProps) {
   const isEditing = postId !== undefined;
@@ -36,7 +37,14 @@ function PostForm({
 
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
-  const [thumbnailUrl, setThumbnailUrl] = useState(initialThumbnailUrl);
+  const [thumbnailImageKey, setThumbnailImageKey] = useState(
+    initialThumbnailImageKey,
+  );
+  const [thumbnailPreviewUrl, setThumbnailPreviewUrl] = useState(
+    initialThumbnailImageKey ? getThumbnailUrl(initialThumbnailImageKey) : "",
+  );
+  const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
+  const [thumbnailErrorMessage, setThumbnailErrorMessage] = useState("");
   const [selectedCategoryIds, setSelectedCategoryIds] =
     useState<number[]>(initialCategoryIds);
 
@@ -80,6 +88,33 @@ function PostForm({
     fetchCategories();
   }, [token]);
 
+  const handleThumbnailFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) {
+      return;
+    }
+
+    setThumbnailErrorMessage("");
+    setIsUploadingThumbnail(true);
+
+    try {
+      const { key, publicUrl } = await uploadThumbnail(file);
+      setThumbnailImageKey(key);
+      setThumbnailPreviewUrl(publicUrl);
+    } catch (error) {
+      setThumbnailErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "画像のアップロードに失敗しました",
+      );
+    } finally {
+      setIsUploadingThumbnail(false);
+    }
+  };
+
   const handleCategoryChange = (categoryId: number, checked: boolean) => {
     setSelectedCategoryIds((prev) =>
       checked ? [...prev, categoryId] : prev.filter((id) => id !== categoryId),
@@ -101,7 +136,7 @@ function PostForm({
       const body: CreatePostRequestBody | UpdatePostRequestBody = {
         title,
         content,
-        thumbnailUrl,
+        thumbnailImageKey,
         categoryIds: selectedCategoryIds,
       };
       const res = await fetch(
@@ -133,7 +168,8 @@ function PostForm({
       if (!isEditing) {
         setTitle("");
         setContent("");
-        setThumbnailUrl("");
+        setThumbnailImageKey("");
+        setThumbnailPreviewUrl("");
         setSelectedCategoryIds([]);
       }
       setSuccessMessage("保存しました");
@@ -158,7 +194,7 @@ function PostForm({
           onChange={(e) => setTitle(e.target.value)}
           type="text"
           id="title"
-          disabled={isSubmitting}
+          disabled={isSubmitting || isUploadingThumbnail}
         />
       </div>
 
@@ -172,22 +208,37 @@ function PostForm({
           onChange={(e) => setContent(e.target.value)}
           id="content"
           rows={10}
-          disabled={isSubmitting}
+          disabled={isSubmitting || isUploadingThumbnail}
         />
       </div>
 
       <div className="mb-4">
-        <label className="block mb-1" htmlFor="thumbnailUrl">
-          サムネイルURL
+        <label className="block mb-1" htmlFor="thumbnailImageKey">
+          サムネイル画像
         </label>
         <input
           className="w-full border border-gray-300 rounded p-2"
-          value={thumbnailUrl}
-          onChange={(e) => setThumbnailUrl(e.target.value)}
-          type="text"
-          id="thumbnailUrl"
-          disabled={isSubmitting}
+          onChange={handleThumbnailFileChange}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          id="thumbnailImageKey"
+          disabled={isSubmitting || isUploadingThumbnail}
         />
+
+        {isUploadingThumbnail && <p className="text-sm mt-2">アップロード中…</p>}
+
+        {thumbnailErrorMessage && (
+          <p className="text-red-500 text-sm mt-2">{thumbnailErrorMessage}</p>
+        )}
+
+        {thumbnailPreviewUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="mt-2 w-50 h-30 object-cover"
+            src={thumbnailPreviewUrl}
+            alt="サムネイルプレビュー"
+          />
+        )}
       </div>
 
       <div className="mb-4">
@@ -226,7 +277,7 @@ function PostForm({
       <button
         className="bg-gray-800 text-white rounded px-4 py-2 disabled:opacity-50"
         type="submit"
-        disabled={isSubmitting || !token}
+        disabled={isSubmitting || isUploadingThumbnail || !token}
       >
         保存
       </button>

@@ -5,7 +5,7 @@ import { requireAdmin } from "@/app/_lib/requireAdmin";
 export type CreatePostRequestBody = {
   title: string;
   content: string;
-  thumbnailUrl: string;
+  thumbnailImageKey: string;
   categoryIds: number[];
 };
 
@@ -14,7 +14,7 @@ export type CreatePostResponseBody =
       id: number;
       title: string;
       content: string;
-      thumbnailUrl: string;
+      thumbnailImageKey: string;
     }
   | {
       error: string;
@@ -29,13 +29,27 @@ export const POST = async (request: Request) => {
     }
 
     const body: CreatePostRequestBody = await request.json();
-    const { title, content, thumbnailUrl, categoryIds } = body;
+    const { title, content, thumbnailImageKey, categoryIds } = body;
+
+    if (!thumbnailImageKey) {
+      const responseBody: CreatePostResponseBody = {
+        error: "サムネイル画像を選んでください",
+      };
+      return NextResponse.json(responseBody, { status: 400 });
+    }
+
+    if (!thumbnailImageKey.startsWith(`${process.env.BLOG_ADMIN_USER_ID}/`)) {
+      const responseBody: CreatePostResponseBody = {
+        error: "サムネイル画像が正しくありません",
+      };
+      return NextResponse.json(responseBody, { status: 400 });
+    }
 
     const post = await prisma.post.create({
       data: {
         title,
         content,
-        thumbnailUrl,
+        thumbnailImageKey,
           postCategories: {
             create: categoryIds.map((categoryId) => ({ categoryId })),
           },
@@ -46,7 +60,7 @@ export const POST = async (request: Request) => {
       id: post.id,
       title: post.title,
       content: post.content,
-      thumbnailUrl: post.thumbnailUrl,
+      thumbnailImageKey: post.thumbnailImageKey,
     };
 
     return NextResponse.json(responseBody);

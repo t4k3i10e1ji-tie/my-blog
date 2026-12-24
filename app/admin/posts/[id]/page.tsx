@@ -15,7 +15,7 @@ function EditPostPage() {
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [thumbnailUrl, setThumbnailUrl] = useState("");
+  const [thumbnailImageKey, setThumbnailImageKey] = useState("");
   const [categoryIds, setCategoryIds] = useState<number[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -37,7 +37,7 @@ function EditPostPage() {
 
         setTitle(data.title);
         setContent(data.content);
-        setThumbnailUrl(data.thumbnailUrl);
+        setThumbnailImageKey(data.thumbnailImageKey);
         setCategoryIds(data.categories.map((category) => category.id));
       } catch {
         setLoadErrorMessage("記事の取得に失敗しました");
@@ -98,7 +98,7 @@ function EditPostPage() {
             postId={Number(id)}
             initialTitle={title}
             initialContent={content}
-            initialThumbnailUrl={thumbnailUrl}
+            initialThumbnailImageKey={thumbnailImageKey}
             initialCategoryIds={categoryIds}
           />
 

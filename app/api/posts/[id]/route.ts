@@ -10,7 +10,7 @@ export type GetPostResponsePost = {
   id: number;
   title: string;
   content: string;
-  thumbnailUrl: string;
+  thumbnailImageKey: string;
   createdAt: string;
   updatedAt: string;
   categories: GetPostResponseCategory[];
@@ -59,7 +59,7 @@ export const GET = async (_request: Request, { params }: RouteParams) => {
       id: post.id,
       title: post.title,
       content: post.content,
-      thumbnailUrl: post.thumbnailUrl,
+      thumbnailImageKey: post.thumbnailImageKey,
       createdAt: post.createdAt.toISOString(),
       updatedAt: post.updatedAt.toISOString(),
       categories: post.postCategories.map((postCategory) => ({
