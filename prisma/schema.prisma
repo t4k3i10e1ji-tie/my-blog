@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/_generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Post {
+  id             Int            @id @default(autoincrement())
+  title          String
+  content        String
+  thumbnailImageKey String      @map("thumbnail_image_key")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  postCategories PostCategory[]
+
+  @@map("posts")
+}
+
+model Category {
+  id             Int            @id @default(autoincrement())
+  name           String
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  postCategories PostCategory[]
+
+  @@map("categories")
+}
+
+model PostCategory {
+  id         Int      @id @default(autoincrement())
+  postId     Int      @map("post_id")
+  categoryId Int      @map("category_id")
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, categoryId])
+  @@map("post_categories")
+}
