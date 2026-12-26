@@ -17,9 +17,9 @@ export type GetCategoriesResponseBody =
       error: string;
     };
 
-export const GET = async (request: Request) => {
+export const GET = async () => {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck.error) {
       const responseBody: GetCategoriesResponseBody = { error: adminCheck.error };
       return NextResponse.json(responseBody, { status: adminCheck.status });
@@ -68,7 +68,7 @@ export type CreateCategoryResponseBody =
 
 export const POST = async (request: Request) => {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck.error) {
       const responseBody: CreateCategoryResponseBody = { error: adminCheck.error };
       return NextResponse.json(responseBody, { status: adminCheck.status });

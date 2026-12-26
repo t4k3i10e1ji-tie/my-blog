@@ -1,32 +1,25 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useSupabaseSession } from "@/app/_hooks/useSupabaseSession";
-import { supabase } from "@/app/_lib/supabase";
 
 function AdminLayout({ children }: LayoutProps<"/admin">) {
   const router = useRouter();
-  const { session, isLoading } = useSupabaseSession();
-
-  useEffect(() => {
-    if (!isLoading && !session) {
-      router.push("/sign_in");
-    }
-  }, [isLoading, session, router]);
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    router.push("/sign_in");
-  };
+    try {
+      const res = await fetch("/api/auth/sign_out", { method: "POST" });
 
-  if (isLoading || !session) {
-    return (
-      <div className="max-w-[960px] mx-auto p-[1.5rem_1rem]">
-        <p>読み込み中…</p>
-      </div>
-    );
-  }
+      if (!res.ok) {
+        const { message } = await res.json();
+        alert(message);
+        return;
+      }
+
+      router.push("/sign_in");
+    } catch {
+      alert("通信に失敗しました。もう一度お試しください");
+    }
+  };
 
   return (
     <div>

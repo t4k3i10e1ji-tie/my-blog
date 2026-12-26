@@ -30,7 +30,7 @@ export type UpdatePostResponseBody =
 
 export const PUT = async (request: Request, { params }: RouteParams) => {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck.error) {
       const responseBody: UpdatePostResponseBody = { error: adminCheck.error };
       return NextResponse.json(responseBody, { status: adminCheck.status });
@@ -109,9 +109,9 @@ export type DeletePostResponseBody =
       error: string;
     };
 
-export const DELETE = async (request: Request, { params }: RouteParams) => {
+export const DELETE = async (_request: Request, { params }: RouteParams) => {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck.error) {
       const responseBody: DeletePostResponseBody = { error: adminCheck.error };
       return NextResponse.json(responseBody, { status: adminCheck.status });

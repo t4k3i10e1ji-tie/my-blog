@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/app/_lib/supabase";
+import type { SignInRequestBody } from "@/app/api/auth/sign_in/route";
 
 function SignInPage() {
   const router = useRouter();
@@ -19,19 +19,23 @@ function SignInPage() {
     setIsSubmitting(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+            const body: SignInRequestBody = { email, password };
+
+      const res = await fetch("/api/auth/sign_in", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
       });
 
-      if (error) {
-        setErrorMessage("メールアドレスかパスワードが違います");
+      if (!res.ok) {
+        const { message } = await res.json();
+        setErrorMessage(message);
         return;
       }
 
       router.push("/admin/posts");
     } catch {
-      setErrorMessage("メールアドレスかパスワードが違います");
+        setErrorMessage("通信に失敗しました。もう一度お試しください");
     } finally {
       setIsSubmitting(false);
     }

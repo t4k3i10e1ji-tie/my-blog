@@ -1,15 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
-
-const supabaseAdminAuthClient = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-  {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
-  },
-);
+import { createClient } from "@/app/_lib/supabase/createClient";
 
 export type RequireAdminError = {
   error: string;
@@ -22,15 +11,9 @@ export type RequireAdminResult =
     }
   | RequireAdminError;
 
-export const requireAdmin = async (request: Request): Promise<RequireAdminResult> => {
-  const authHeader = request.headers.get("Authorization");
-  const token = authHeader?.startsWith("Bearer ") ? authHeader.slice("Bearer ".length) : null;
-
-  if (!token) {
-    return { error: "ログインが必要です", status: 401 };
-  }
-
-  const { data, error } = await supabaseAdminAuthClient.auth.getUser(token);
+export const requireAdmin = async (): Promise<RequireAdminResult> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
 
   if (error || !data.user) {
     if (error) {

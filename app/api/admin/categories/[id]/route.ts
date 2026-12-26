@@ -17,9 +17,9 @@ export type GetCategoryResponseBody =
       error: string;
     };
 
-export const GET = async (request: Request, { params }: RouteParams) => {
+export const GET = async (_request: Request, { params }: RouteParams) => {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck.error) {
       const responseBody: GetCategoryResponseBody = { error: adminCheck.error };
       return NextResponse.json(responseBody, { status: adminCheck.status });
@@ -80,7 +80,7 @@ export type UpdateCategoryResponseBody =
 
 export const PUT = async (request: Request, { params }: RouteParams) => {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck.error) {
       const responseBody: UpdateCategoryResponseBody = { error: adminCheck.error };
       return NextResponse.json(responseBody, { status: adminCheck.status });
@@ -148,9 +148,9 @@ export type DeleteCategoryResponseBody =
       error: string;
     };
 
-export const DELETE = async (request: Request, { params }: RouteParams) => {
+export const DELETE = async (_request: Request, { params }: RouteParams) => {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck.error) {
       const responseBody: DeleteCategoryResponseBody = { error: adminCheck.error };
       return NextResponse.json(responseBody, { status: adminCheck.status });
