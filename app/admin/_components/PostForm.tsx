@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { uploadThumbnail, getThumbnailUrl } from "@/app/_lib/thumbnail";
+import { uploadThumbnail } from "@/app/_lib/thumbnail";
 import type {
   CreatePostRequestBody,
   CreatePostResponseBody,
@@ -20,6 +20,7 @@ type PostFormProps = {
   initialTitle?: string;
   initialContent?: string;
   initialThumbnailImageKey?: string;
+  initialThumbnailImageUrl?: string | null;
   initialCategoryIds?: number[];
 };
 
@@ -28,6 +29,7 @@ function PostForm({
   initialTitle = "",
   initialContent = "",
   initialThumbnailImageKey = "",
+  initialThumbnailImageUrl = null,
   initialCategoryIds = [],
 }: PostFormProps) {
   const isEditing = postId !== undefined;
@@ -38,7 +40,7 @@ function PostForm({
     initialThumbnailImageKey,
   );
   const [thumbnailPreviewUrl, setThumbnailPreviewUrl] = useState(
-    initialThumbnailImageKey ? getThumbnailUrl(initialThumbnailImageKey) : "",
+    initialThumbnailImageUrl ?? "",
   );
   const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
   const [thumbnailErrorMessage, setThumbnailErrorMessage] = useState("");

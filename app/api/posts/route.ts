@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/_lib/prisma";
+import { getThumbnailPublicUrl } from "@/app/_lib/thumbnailUrl";
 
 export type GetPostsResponseCategory = {
   id: number;
@@ -11,6 +12,7 @@ export type GetPostsResponsePost = {
   title: string;
   content: string;
   thumbnailImageKey: string;
+  thumbnailImageUrl: string | null;
   createdAt: string;
   updatedAt: string;
   categories: GetPostsResponseCategory[];
@@ -45,6 +47,9 @@ export const GET = async () => {
         title: post.title,
         content: post.content,
         thumbnailImageKey: post.thumbnailImageKey,
+        thumbnailImageUrl: post.thumbnailImageKey
+          ? getThumbnailPublicUrl(post.thumbnailImageKey)
+          : null,
         createdAt: post.createdAt.toISOString(),
         updatedAt: post.updatedAt.toISOString(),
         categories: post.postCategories.map((postCategory) => ({
