@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
-    agentFeedback: true,
+    agentFeedback: false,
   },
   cacheComponents: false,
   partialPrefetching: false,

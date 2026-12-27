@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSupabaseSession } from "@/app/_hooks/useSupabaseSession";
-import { uploadThumbnail, getThumbnailUrl } from "@/app/_lib/thumbnail";
+import { uploadThumbnail } from "@/app/_lib/thumbnail";
 import type {
   CreatePostRequestBody,
   CreatePostResponseBody,
@@ -21,6 +20,7 @@ type PostFormProps = {
   initialTitle?: string;
   initialContent?: string;
   initialThumbnailImageKey?: string;
+  initialThumbnailImageUrl?: string | null;
   initialCategoryIds?: number[];
 };
 
@@ -29,11 +29,10 @@ function PostForm({
   initialTitle = "",
   initialContent = "",
   initialThumbnailImageKey = "",
+  initialThumbnailImageUrl = null,
   initialCategoryIds = [],
 }: PostFormProps) {
   const isEditing = postId !== undefined;
-
-  const { token } = useSupabaseSession();
 
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
@@ -41,7 +40,7 @@ function PostForm({
     initialThumbnailImageKey,
   );
   const [thumbnailPreviewUrl, setThumbnailPreviewUrl] = useState(
-    initialThumbnailImageKey ? getThumbnailUrl(initialThumbnailImageKey) : "",
+    initialThumbnailImageUrl ?? "",
   );
   const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
   const [thumbnailErrorMessage, setThumbnailErrorMessage] = useState("");
@@ -59,15 +58,9 @@ function PostForm({
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    if (!token) {
-      return;
-    }
-
     const fetchCategories = async () => {
       try {
-        const res = await fetch("/api/admin/categories", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await fetch("/api/admin/categories");
         const data: GetCategoriesResponseBody = await res.json();
 
         if (!res.ok || "error" in data) {
@@ -86,7 +79,7 @@ function PostForm({
     };
 
     fetchCategories();
-  }, [token]);
+  }, []);
 
   const handleThumbnailFileChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -124,10 +117,6 @@ function PostForm({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!token) {
-      return;
-    }
-
     setSuccessMessage("");
     setErrorMessage("");
     setIsSubmitting(true);
@@ -145,7 +134,6 @@ function PostForm({
           method: isEditing ? "PUT" : "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(body),
         },
@@ -277,7 +265,7 @@ function PostForm({
       <button
         className="bg-gray-800 text-white rounded px-4 py-2 disabled:opacity-50"
         type="submit"
-        disabled={isSubmitting || isUploadingThumbnail || !token}
+        disabled={isSubmitting || isUploadingThumbnail}
       >
         保存
       </button>

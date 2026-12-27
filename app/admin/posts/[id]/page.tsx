@@ -3,7 +3,6 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import PostForm from "@/app/admin/_components/PostForm";
-import { useSupabaseSession } from "@/app/_hooks/useSupabaseSession";
 import type { GetPostResponseBody } from "@/app/api/posts/[id]/route";
 import type { DeletePostResponseBody } from "@/app/api/admin/posts/[id]/route";
 
@@ -11,11 +10,12 @@ function EditPostPage() {
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
 
-  const { token } = useSupabaseSession();
-
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [thumbnailImageKey, setThumbnailImageKey] = useState("");
+  const [thumbnailImageUrl, setThumbnailImageUrl] = useState<string | null>(
+    null,
+  );
   const [categoryIds, setCategoryIds] = useState<number[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -38,6 +38,7 @@ function EditPostPage() {
         setTitle(data.title);
         setContent(data.content);
         setThumbnailImageKey(data.thumbnailImageKey);
+        setThumbnailImageUrl(data.thumbnailImageUrl);
         setCategoryIds(data.categories.map((category) => category.id));
       } catch {
         setLoadErrorMessage("記事の取得に失敗しました");
@@ -50,10 +51,6 @@ function EditPostPage() {
   }, [id]);
 
   const handleDelete = async () => {
-    if (!token) {
-      return;
-    }
-
     if (!confirm("この記事を削除しますか？")) {
       return;
     }
@@ -64,7 +61,6 @@ function EditPostPage() {
     try {
       const res = await fetch(`/api/admin/posts/${id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
 
       const data: DeletePostResponseBody = await res.json();
@@ -99,6 +95,7 @@ function EditPostPage() {
             initialTitle={title}
             initialContent={content}
             initialThumbnailImageKey={thumbnailImageKey}
+            initialThumbnailImageUrl={thumbnailImageUrl}
             initialCategoryIds={categoryIds}
           />
 
@@ -110,7 +107,7 @@ function EditPostPage() {
             className="mt-4 bg-red-600 text-white rounded px-4 py-2 disabled:opacity-50"
             type="button"
             onClick={handleDelete}
-            disabled={isDeleting || !token}
+            disabled={isDeleting}
           >
             削除
           </button>

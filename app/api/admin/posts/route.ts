@@ -22,7 +22,7 @@ export type CreatePostResponseBody =
 
 export const POST = async (request: Request) => {
   try {
-    const adminCheck = await requireAdmin(request);
+    const adminCheck = await requireAdmin();
     if (adminCheck.error) {
       const responseBody: CreatePostResponseBody = { error: adminCheck.error };
       return NextResponse.json(responseBody, { status: adminCheck.status });

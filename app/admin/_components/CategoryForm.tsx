@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useSupabaseSession } from "@/app/_hooks/useSupabaseSession";
 import type {
   CreateCategoryRequestBody,
   CreateCategoryResponseBody,
@@ -19,8 +18,6 @@ type CategoryFormProps = {
 function CategoryForm({ categoryId, initialName = "" }: CategoryFormProps) {
   const isEditing = categoryId !== undefined;
 
-  const { token } = useSupabaseSession();
-
   const [name, setName] = useState(initialName);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
@@ -28,10 +25,6 @@ function CategoryForm({ categoryId, initialName = "" }: CategoryFormProps) {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-    if (!token) {
-      return;
-    }
 
     setSuccessMessage("");
     setErrorMessage("");
@@ -47,7 +40,6 @@ function CategoryForm({ categoryId, initialName = "" }: CategoryFormProps) {
           method: isEditing ? "PUT" : "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(body),
         },
@@ -108,7 +100,7 @@ function CategoryForm({ categoryId, initialName = "" }: CategoryFormProps) {
       <button
         className="bg-gray-800 text-white rounded px-4 py-2 disabled:opacity-50"
         type="submit"
-        disabled={isSubmitting || !token}
+        disabled={isSubmitting}
       >
         保存
       </button>

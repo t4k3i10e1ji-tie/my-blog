@@ -3,7 +3,6 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import CategoryForm from "@/app/admin/_components/CategoryForm";
-import { useSupabaseSession } from "@/app/_hooks/useSupabaseSession";
 import type {
   GetCategoryResponseBody,
   DeleteCategoryResponseBody,
@@ -13,8 +12,6 @@ function EditCategoryPage() {
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
 
-  const { token } = useSupabaseSession();
-
   const [name, setName] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -22,15 +19,9 @@ function EditCategoryPage() {
   const [deleteErrorMessage, setDeleteErrorMessage] = useState("");
 
   useEffect(() => {
-    if (!token) {
-      return;
-    }
-
     const fetchCategory = async () => {
       try {
-        const res = await fetch(`/api/admin/categories/${id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await fetch(`/api/admin/categories/${id}`);
         const data: GetCategoryResponseBody = await res.json();
 
         if (!res.ok || "error" in data) {
@@ -49,13 +40,9 @@ function EditCategoryPage() {
     };
 
     fetchCategory();
-  }, [id, token]);
+  }, [id]);
 
   const handleDelete = async () => {
-    if (!token) {
-      return;
-    }
-
     if (!confirm("このカテゴリーを削除しますか？")) {
       return;
     }
@@ -66,7 +53,6 @@ function EditCategoryPage() {
     try {
       const res = await fetch(`/api/admin/categories/${id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
 
       const data: DeleteCategoryResponseBody = await res.json();
@@ -106,7 +92,7 @@ function EditCategoryPage() {
             className="mt-4 bg-red-600 text-white rounded px-4 py-2 disabled:opacity-50"
             type="button"
             onClick={handleDelete}
-            disabled={isDeleting || !token}
+            disabled={isDeleting}
           >
             削除
           </button>
