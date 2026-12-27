@@ -1,11 +1,10 @@
 import Link from "next/link"
 import Image from "next/image"
 import type { Post } from "@/app/_data/posts";
-
+import  {formatDate} from "@/app/_lib/formatDate";
 function PostCard({post}: {post:Post}) {
 
-  const date = new Date(post.createdAt)
-  const formattedDate = `${date.getFullYear()}年${date.getMonth() +1}月${date.getDate()}日`
+const formattedDate = formatDate(post.createdAt);
 
   return (
     <Link href={`/posts/${post.id}`}>

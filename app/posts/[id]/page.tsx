@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { posts } from "@/app/_data/posts";
 import Image from "next/image"
+import { formatDate } from "@/app/_lib/formatDate";
 
 function PostDetail() {
   const { id } = useParams();
@@ -14,8 +15,7 @@ function PostDetail() {
         記事が見つかりませんでした
       </p>
     );
-  const date = new Date(post.createdAt);
-  const formattedDate = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+    const formattedDate = formatDate(post.createdAt);
 
   return (
     <div className="max-w-[800px] mx-auto p-[24px_16px_48px] flex flex-col gap-[16px]">
