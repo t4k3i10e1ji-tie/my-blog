@@ -1,3 +1,4 @@
+import "server-only";
 import { createClient } from "@/app/_lib/supabase/createClient";
 
 export type RequireAdminError = {
