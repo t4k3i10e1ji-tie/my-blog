@@ -1,3 +1,5 @@
+"use client";
+
 import CategoryForm from "@/app/admin/_components/CategoryForm";
 
 function NewCategoryPage() {

@@ -1,3 +1,5 @@
+"use client";
+
 import PostForm from "@/app/admin/_components/PostForm";
 
 function NewPostPage() {
