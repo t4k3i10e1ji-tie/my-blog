@@ -8,13 +8,13 @@ datasource db {
 }
 
 model Post {
-  id             Int            @id @default(autoincrement())
-  title          String
-  content        String
-  thumbnailImageKey String      @map("thumbnail_image_key")
-  createdAt      DateTime       @default(now()) @map("created_at")
-  updatedAt      DateTime       @updatedAt @map("updated_at")
-  postCategories PostCategory[]
+  id                Int            @id @default(autoincrement())
+  title             String
+  content           String
+  thumbnailImageKey String         @map("thumbnail_image_key")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+  postCategories    PostCategory[]
 
   @@map("posts")
 }
@@ -38,4 +38,14 @@ model PostCategory {
 
   @@unique([postId, categoryId])
   @@map("post_categories")
+}
+
+model Contact {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("contacts")
 }
